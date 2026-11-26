@@ -15,6 +15,7 @@ export interface SocialLinks {
 export interface IcpConfig {
   name: string;
   link: string;
+  enabled?: boolean;
 }
 
 export interface SiteInfo {
@@ -28,6 +29,7 @@ export interface SiteInfo {
   buildDate: string;
   social: SocialLinks;
   icpConfig: IcpConfig;
+  moeIcpConfig: IcpConfig;
 }
 
 export interface BackgroundConfig {
@@ -87,7 +89,12 @@ const DEFAULT_SITE_INFO: SiteInfo = {
   },
   icpConfig: {
     name: "豫ICP备 2024102131号",
-    link: "https://icp.gov.moe/?keyword=2024102131",
+    link: "https://beian.miit.gov.cn/",
+  },
+  moeIcpConfig: {
+    name: "萌ICP备20266069号",
+    link: "https://icp.gov.moe/?keyword=20266069",
+    enabled: true,
   },
 };
 
@@ -162,7 +169,15 @@ export function useSiteConfig() {
       ]);
 
       setState({
-        siteInfo: siteInfoJson?.data || DEFAULT_SITE_INFO,
+        siteInfo: siteInfoJson?.data
+          ? {
+              ...DEFAULT_SITE_INFO,
+              ...siteInfoJson.data,
+              social: { ...DEFAULT_SITE_INFO.social, ...(siteInfoJson.data.social || {}) },
+              icpConfig: { ...DEFAULT_SITE_INFO.icpConfig, ...(siteInfoJson.data.icpConfig || {}) },
+              moeIcpConfig: { ...DEFAULT_SITE_INFO.moeIcpConfig, ...(siteInfoJson.data.moeIcpConfig || {}) },
+            }
+          : DEFAULT_SITE_INFO,
         background: bgJson?.data || DEFAULT_BACKGROUND,
         danmakuList: danmakuJson?.data?.items || danmakuJson?.data || DEFAULT_DANMAKU,
         aiConfig: aiJson?.data || DEFAULT_AI_CONFIG,

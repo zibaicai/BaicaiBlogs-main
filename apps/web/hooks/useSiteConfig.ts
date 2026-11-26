@@ -40,6 +40,7 @@ function mergeConfig(
       ...(siteInfo || {}),
       social: { ...DEFAULT_SITE_INFO.social, ...((siteInfo || {}).social || {}) },
       icpConfig: { ...DEFAULT_SITE_INFO.icpConfig, ...((siteInfo || {}).icpConfig || {}) },
+      moeIcpConfig: { ...DEFAULT_SITE_INFO.moeIcpConfig, ...((siteInfo || {}).moeIcpConfig || {}) },
     },
     background: { ...DEFAULT_BACKGROUND, ...(background || {}) },
     danmakuList: danmakuList?.length ? danmakuList : DEFAULT_DANMAKU,

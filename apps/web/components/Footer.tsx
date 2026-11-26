@@ -39,6 +39,19 @@ export default function Footer() {
               {siteInfo.icpConfig.name}
             </a>
           )}
+          {siteInfo.moeIcpConfig?.enabled && siteInfo.moeIcpConfig.name && siteInfo.moeIcpConfig.link && (
+            <>
+              <span className="opacity-30" aria-hidden="true">·</span>
+              <a
+                href={siteInfo.moeIcpConfig.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-indigo-500 transition-colors border-b border-dashed border-slate-400/50 dark:border-slate-600 pb-0.5"
+              >
+                {siteInfo.moeIcpConfig.name}
+              </a>
+            </>
+          )}
           <span className="opacity-60">Powered by Next.js</span>
         </div>
       </div>

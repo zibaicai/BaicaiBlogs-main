@@ -29,7 +29,7 @@ const TABS = [
 
 const SITE_INFO_KEYS = [
   "title", "ownerUsername", "faviconUrl", "authorName", "bio", "navAfter",
-  "avatarUrl", "buildDate", "social", "icpConfig",
+  "avatarUrl", "buildDate", "social", "icpConfig", "moeIcpConfig",
 ] as const;
 
 const BACKGROUND_KEYS = ["useGradient", "themeColors", "bgImages", "defaultPostCover"] as const;
@@ -65,6 +65,7 @@ function buildFlat(config: any) {
     danmakuList: config.danmakuList || [],
     social: { ...(siteInfo.social || {}) },
     icpConfig: { ...(siteInfo.icpConfig || {}) },
+    moeIcpConfig: { ...(siteInfo.moeIcpConfig || {}) },
     footerBadges: misc.footerBadges || [],
     cloudMusicIds: misc.cloudMusicIds || [],
     bgImages: background.bgImages || [],

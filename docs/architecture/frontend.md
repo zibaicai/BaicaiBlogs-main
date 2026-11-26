@@ -280,6 +280,38 @@ a
 - 403 清登录态
 - 客户端根据 role 显示私有数据后再隐藏
 
+## 页脚备案
+
+页脚备案拆成两条独立配置，不得互相覆盖：
+
+```text
+SiteInfo.icpConfig
+  官方 ICP 备案
+  链接指向 https://beian.miit.gov.cn/
+
+SiteInfo.moeIcpConfig
+  萌ICP备
+  链接指向 https://icp.gov.moe/?keyword=...
+  enabled 控制是否展示
+```
+
+规则：
+
+```text
+官方备案不得指向 icp.gov.moe
+萌ICP不得覆盖官方 ICP
+萌ICP审核未通过时 enabled = false
+Footer 和 About 必须同时读取这两条配置
+外部链接必须 target="_blank" rel="noopener noreferrer"
+```
+
+管理端「页脚」设置必须同时维护：
+
+```text
+官方备案名称 / 链接
+萌ICP名称 / 链接 / 是否展示
+```
+
 ## 表单与设置组件登记
 
 页面不得直接写原生 `<select>`，也不得重复实现已有表单控件。

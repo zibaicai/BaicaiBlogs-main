@@ -36,6 +36,7 @@ export default function FooterSection({ formData, handleUpdate, pushToQueue }: F
   const data = formData || {};
   const buildDate: string = data.buildDate || "2026-03-23T00:00:00";
   const icp = data.icpConfig || { name: "", link: "" };
+  const moeIcp = data.moeIcpConfig || { name: "", link: "", enabled: true };
   const badges: any[] = Array.isArray(data.footerBadges) ? data.footerBadges : [];
 
   const [badgeName, setBadgeName] = useState("");
@@ -45,6 +46,7 @@ export default function FooterSection({ formData, handleUpdate, pushToQueue }: F
     pushToQueue("首页底部配置", "footerConfig", {
       buildDate,
       icpConfig: icp,
+      moeIcpConfig: moeIcp,
       footerBadges: badges,
     });
   };
@@ -122,10 +124,51 @@ export default function FooterSection({ formData, handleUpdate, pushToQueue }: F
                 value={icp.link}
                 onChange={(event) => handleUpdate("icpConfig", { ...icp, link: event.target.value })}
                 className={`${inputClass} pl-11`}
-                placeholder="https://..."
+                placeholder="https://beian.miit.gov.cn/"
               />
             </div>
           </SettingsField>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200/70 bg-slate-50/60 p-5 dark:border-slate-700/50 dark:bg-slate-950/30">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <div>
+              <h3 className="text-sm font-black text-slate-700 dark:text-slate-200">萌ICP备案</h3>
+              <p className="mt-1 text-[10px] text-slate-400">独立于官方 ICP，审核通过后再开启页脚展示。</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleUpdate("moeIcpConfig", { ...moeIcp, enabled: !moeIcp.enabled })}
+              className={`rounded-full px-3 py-1.5 text-[10px] font-black ${
+                moeIcp.enabled
+                  ? "bg-emerald-500 text-white"
+                  : "bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
+              }`}
+            >
+              {moeIcp.enabled ? "页脚展示中" : "已隐藏"}
+            </button>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            <SettingsField label="萌ICP显示名称">
+              <input
+                type="text"
+                value={moeIcp.name}
+                onChange={(event) => handleUpdate("moeIcpConfig", { ...moeIcp, name: event.target.value })}
+                className={inputClass}
+                placeholder="例如：萌ICP备20266069号"
+              />
+            </SettingsField>
+            <SettingsField label="萌ICP跳转链接">
+              <input
+                type="url"
+                value={moeIcp.link}
+                onChange={(event) => handleUpdate("moeIcpConfig", { ...moeIcp, link: event.target.value })}
+                className={inputClass}
+                placeholder="https://icp.gov.moe/?keyword=..."
+              />
+            </SettingsField>
+          </div>
         </div>
 
         <div className="rounded-2xl border border-slate-200/70 bg-slate-50/60 p-5 dark:border-slate-700/50 dark:bg-slate-950/30">

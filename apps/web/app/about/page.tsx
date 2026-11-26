@@ -51,6 +51,11 @@ export default async function AboutPage() {
                   ) : (
                     <div className="mt-2 text-sm font-bold text-slate-700 dark:text-slate-200">{siteInfo.icpConfig?.name || "未填写"}</div>
                   )}
+                  {siteInfo.moeIcpConfig?.enabled && siteInfo.moeIcpConfig.name && siteInfo.moeIcpConfig.link && (
+                    <a href={siteInfo.moeIcpConfig.link} target="_blank" rel="noopener noreferrer" className="mt-1 block text-xs font-bold text-slate-500 hover:text-indigo-500 dark:text-slate-400">
+                      {siteInfo.moeIcpConfig.name}
+                    </a>
+                  )}
                 </div>
                 <div className="rounded-2xl border border-white/40 bg-white/50 p-5 dark:border-white/10 dark:bg-slate-900/40">
                   <div className="text-meta font-black uppercase tracking-widest text-slate-400">社区维护者</div>

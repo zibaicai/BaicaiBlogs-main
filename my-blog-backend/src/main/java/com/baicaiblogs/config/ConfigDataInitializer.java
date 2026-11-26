@@ -39,7 +39,7 @@ public class ConfigDataInitializer implements CommandLineRunner {
     }
 
     private static final String SITE_INFO_JSON =
-            "{\"title\":\"云端小屋\",\"ownerUsername\":\"admin\",\"faviconUrl\":\"/favicon.ico\",\"authorName\":\"YeLuo\",\"bio\":\"拾起时光的砂砾，收藏那些不愿遗忘的记忆\",\"navAfter\":\"云端小屋\",\"avatarUrl\":\"/avatar.jpg\",\"buildDate\":\"2026-03-23T00:00:00\",\"social\":{\"github\":\"https://github.com/zibaicai\",\"gitee\":\"https://github.com/zibaicai\",\"google\":\"\",\"email\":\"\",\"qq\":\"\",\"wechat\":\"\"},\"icpConfig\":{\"name\":\"萌ICP备 2024102131号\",\"link\":\"https://icp.gov.moe/?keyword=2024102131\"}}";
+            "{\"title\":\"云端小屋\",\"ownerUsername\":\"admin\",\"faviconUrl\":\"/favicon.ico\",\"authorName\":\"YeLuo\",\"bio\":\"拾起时光的砂砾，收藏那些不愿遗忘的记忆\",\"navAfter\":\"云端小屋\",\"avatarUrl\":\"/avatar.jpg\",\"buildDate\":\"2026-03-23T00:00:00\",\"social\":{\"github\":\"https://github.com/zibaicai\",\"gitee\":\"https://github.com/zibaicai\",\"google\":\"\",\"email\":\"\",\"qq\":\"\",\"wechat\":\"\"},\"icpConfig\":{\"name\":\"豫ICP备 2024102131号\",\"link\":\"https://beian.miit.gov.cn/\"},\"moeIcpConfig\":{\"name\":\"萌ICP备20266069号\",\"link\":\"https://icp.gov.moe/?keyword=20266069\",\"enabled\":true}}";
 
     private static final String BACKGROUND_JSON =
             "{\"useGradient\":false,\"themeColors\":[\"#1e3a6e\",\"#3157b7\",\"#5b8bd0\",\"#dcebff\"],\"bgImages\":[\"/bg-1.webp\",\"/bg-2.webp\",\"/bg-5.webp\"],\"defaultPostCover\":\"/bg-5.webp\"}";
