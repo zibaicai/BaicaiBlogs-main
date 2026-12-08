@@ -4,11 +4,12 @@
 
 ## 修改代码前必须阅读
 
-1. `docs/architecture/invariants.md`
-2. `docs/architecture/roles.md`
-3. `docs/architecture/resources.md`
-4. 与改动模块相关的 `docs/architecture/frontend.md`、`docs/architecture/backend.md` 或 `docs/architecture/operations.md`
-5. 修改 `ArchiveItemCard` / `ArticleCard` / `PostCard` / `DirectoryExplorer` / `ArticleDirectory` / 列表卡片前，必须阅读 `invariants.md` 第 17–23 条，修改后运行 `pnpm --dir apps/web check:card-contract`
+1. `docs/architecture/design-philosophy.md`
+2. `docs/architecture/invariants.md`
+3. `docs/architecture/roles.md`
+4. `docs/architecture/resources.md`
+5. 与改动模块相关的 `docs/architecture/frontend.md`、`docs/architecture/backend.md` 或 `docs/architecture/operations.md`
+6. 修改 `ArchiveItemCard` / `ArticleCard` / `PostCard` / `DirectoryExplorer` / `ArticleDirectory` / 列表卡片前，必须阅读 `invariants.md` 第 17–23 条，修改后运行 `pnpm --dir apps/web check:card-contract`
 
 ## 项目定位
 

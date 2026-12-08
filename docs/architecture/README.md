@@ -4,19 +4,21 @@
 
 ## 阅读顺序
 
-1. [产品与边界](./product.md)
-2. [角色模型](./roles.md)
-3. [不可违反的规则](./invariants.md)
-4. [资源模型](./resources.md)
-5. [前端架构](./frontend.md)
-6. [后端架构](./backend.md)
-7. [运维与发布](./operations.md)
-8. [ADR 决策记录](./adr/)
+1. [架构设计理念与解耦方案](./design-philosophy.md)
+2. [产品与边界](./product.md)
+3. [角色模型](./roles.md)
+4. [不可违反的规则](./invariants.md)
+5. [资源模型](./resources.md)
+6. [前端架构](./frontend.md)
+7. [后端架构](./backend.md)
+8. [运维与发布](./operations.md)
+9. [ADR 决策记录](./adr/)
 
 ## 文档职责
 
 | 文档 | 回答的问题 |
 |---|---|
+| `design-philosophy.md` | 为什么这样分层，如何避免耦合和屎山 |
 | `product.md` | 这个产品是什么，谁是用户，边界在哪里 |
 | `roles.md` | 谁能做什么，API 如何分层 |
 | `invariants.md` | 哪些规则不能违反 |
