@@ -39,6 +39,7 @@
 
 - 跨模块改动：更新 `docs/architecture/*.md`
 - 架构决策：在 `docs/architecture/adr/` 新增 ADR
+- 云服务器新建、部署、凭据、备份和事件响应：先读 `docs/operations/server-manual.md`
 - 不要只把设计留在对话、提交信息或代码注释里
 
 ## 技术栈

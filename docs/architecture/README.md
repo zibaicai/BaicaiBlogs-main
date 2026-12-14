@@ -12,7 +12,8 @@
 6. [前端架构](./frontend.md)
 7. [后端架构](./backend.md)
 8. [运维与发布](./operations.md)
-9. [ADR 决策记录](./adr/)
+9. [云服务器使用手册](../operations/server-manual.md)
+10. [ADR 决策记录](./adr/)
 
 ## 文档职责
 
@@ -26,6 +27,7 @@
 | `frontend.md` | 页面、组合组件、基础组件如何分层 |
 | `backend.md` | 控制器、服务、认证、授权如何组织 |
 | `operations.md` | 如何构建、发布、回滚和轮换凭据 |
+| `server-manual.md` | 新服务器如何初始化、加固、部署、备份和响应事件 |
 | `adr/` | 为什么做出某个关键决策 |
 
 ## 维护原则
