@@ -134,6 +134,8 @@ node deploy.mjs status
 
 This reports the current release and service state, not artifact verification. `nginx -t`, `systemctl`, `curl`, and `ss` are server-side commands, not local unconditional checks.
 
+Use GET for `/api/public/**` health checks. The backend public allowlist permits GET, not HEAD, so `curl -I` can return 403 even when the API is healthy; `curl -fsS` (GET) returns 200.
+
 ## Commands
 
 These commands use the gates and prerequisites listed above:

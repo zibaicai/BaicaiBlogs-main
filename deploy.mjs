@@ -170,7 +170,7 @@ function verifyUrl(url) {
     return;
   }
   const nullDevice = process.platform === "win32" ? "NUL" : "/dev/null";
-  const r = spawnSync("curl", ["-skfI", "-o", nullDevice, "-w", "%{http_code}", url, "--max-time", "15"], {
+  const r = spawnSync("curl", ["-skf", "-o", nullDevice, "-w", "%{http_code}", url, "--max-time", "15"], {
     encoding: "utf8",
     shell: false,
   });
