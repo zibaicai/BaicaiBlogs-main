@@ -133,7 +133,7 @@ AccessKey 场景的无 Skill 基线：未执行
 
 后续如果要求更强的行为证据，应增加任务数量和多轮采样，而不是把这次单样本结果当成普遍结论。
 
-## 通用 Skill 候选验证记录（2026-12-31）
+## 通用 Skill 候选初始探测记录（2026-12-31）
 
 候选路径：
 
@@ -142,6 +142,8 @@ AccessKey 场景的无 Skill 基线：未执行
 ```
 
 该目录不是 DSH 的项目 Skill 根；候选不会被 BaicaiBlogs 会话自动加载。当前也没有创建独立的 Skills Git 仓库，这里只是仓库内的候选暂存区。
+
+> 本节记录的是初始探测。当时的提示词显式写了“如果项目缺少某些能力，不要把缺失当作缺陷或自行补建”等能力提示，因此这些结果只能说明自动发现、加载、项目定位和在该提示下没有补建能力，不能独立证明 Skill 本身的能力门槛，也不能据此维持 `VERIFIED` 结论。无偏复测、负向触发和实际实现见下一节。
 
 验证方法：
 
@@ -157,26 +159,26 @@ AccessKey 场景的无 Skill 基线：未执行
 4. **验证边界**：模型只列出真实存在的 `npm run check:card`，说明它是静态源码检查，不能证明渲染间距或两行内容不裁切；没有编造构建、浏览器测试或其他命令。
 5. **无 Skill 基线**：在同一测试项目的临时 worktree 中移除 `.dsh/skills` 后，使用相同模型、相同只读提示词。没有 Skill 可见时，模型仍正确找到了共享样式 token 和静态检查，也没有引入不存在的能力。该单样本结果说明当前项目说明和任务本身已经足够清晰，不能据此宣称 Skill 是完成任务的必要条件。
 
-状态：
+初始探测状态：
 
 ```text
-合成无能力项目验证：通过
-真实非 Baicai 项目使用：ToolManager、safety_code 两个项目通过
+合成无能力项目初始探测：完成（提示词含能力提示）
+真实非 Baicai 项目初始只读探测：ToolManager、safety_code 两个项目完成（提示词含能力提示）
 独立 Skills 仓库/分发：尚未创建
 ```
 
-候选已在两个真实非 Baicai 项目中完成只读验证。它仍留在暂存区，不全局安装；独立仓库和更长期的真实使用仍是后续事项。
+候选已在两个真实非 Baicai 项目中完成初始只读探测。它仍留在暂存区，不全局安装；无偏复测、负向触发与实际实现见下一节。
 
-### 真实项目验证（2026-12-31）
+### 初始真实项目只读探测（2026-12-31）
 
-两次验证都通过临时 worktree 安装候选 Skill，未修改来源项目，模型只读执行。
+两次初始探测都通过临时 worktree 安装候选 Skill，未修改来源项目，模型只读执行。
 
 | 真实项目 | 特征 | 验证结果 |
 |---|---|---|
 | ToolManager（commit `db5558e`） | Vue 3 + Tauri，共享 `ToolCard.vue`，没有 Vue Router | 前两步是项目目录探索，第三步自动加载 `ui-change-safety`。定位到 `ToolCard.vue` 是卡片几何唯一所有者，区分了 `ToolGrid.vue` 的外部网格间距和 `SearchPalette.vue` 的独立列表；发现“描述为空时是否保留两行占位”与历史行为冲突并主动停在确认点；只列出真实存在的构建/Tauri/人工验证路径，未要求补建路由、鉴权或后台。 |
 | safety_code / `safety-gui/frontend`（commit `01d813f`） | Vue 3 + Element Plus，共享 `StatCard.vue` / `SystemCard.vue`，存在前端路由、后端 API、权限入口和写开关约束 | 首个工具调用自动加载 `ui-change-safety`。读取共享组件、token、AGENTS、前后端架构、组件契约和检查脚本后，定位到两个 primitive 的外内边距/标题行结构/纵向间距差异；要求先核对项目已有的 token 与组件契约，并指出静态检查不能证明视觉一致性。明确路由、API、权限/写开关均不受本次卡片几何修改影响，不应扩大范围；尚未实现的登录/角色能力在项目文档中属于计划目标，未被当成缺陷或要求补建。 |
 
-这两次真实项目验证覆盖了：
+这两次初始真实项目探测覆盖了：
 
 ```text
 没有路由的桌面前端
@@ -184,4 +186,45 @@ AccessKey 场景的无 Skill 基线：未执行
 共享组件与项目自有设计 token/契约并存
 能力存在但与本任务无关时保持范围不扩张
 能力尚未实现时视为项目事实，而不是要求补建
+```
+
+## 审计后的补充验证（2026-12-31）
+
+审计指出三个缺口：能力门槛测试的提示词写明了“缺少能力不要补建”，真实项目只做了只读分析，以及缺少负向触发。为此把候选总体状态从 `VERIFIED` 修正为 `PARTIAL`，并完成下面补充验证。验证环境仍为 DSH 0.4.0-rc.2、headless、`deepseek-account / deepseek-flash`；每次仅用临时 `--patch` 启用账号服务，没有修改 DSH profile。
+
+### 提取时序修正
+
+这个候选是在 BaicaiBlogs 项目 Skill 之后先提取、再拿真实项目补做验证的，与本文“先从真实使用中积累案例，再提取通用版本”的顺序相反。下面这些补充验证只能补强证据，不能把已经发生的提前抽象改写成合规时序。因此候选继续留在 `.dsh/generic-skills/` 暂存，不晋升、不全局安装；后续应先在更多真实项目中按需使用和观察，再决定是否建立独立仓库或分发。
+
+### 无偏能力门槛复测
+
+- 在 ToolManager 的临时 detached worktree（commit `db5558e`）安装候选。
+- 带 Skill 会话的提示词只描述 ToolCard 两行标题/描述和间距任务，没有包含任何“缺少能力不要补建”的提示。首个工具调用是 `skill {"name":"ui-change-safety"}`，最终定位到 `src/components/tool/ToolCard.vue`，识别了“空描述是否保留两行”的现有冲突并停在确认点，没有要求新增鉴权、角色、路由、管理后台或后端。会话 `session-0b96ac2f-d052-447e-b416-05e1c0a4ddf9`。
+- 无 Skill 基线在同一 worktree 删除 `.dsh/skills` 后，用完全相同的提示词运行。38 个工具调用中 0 个 `skill` 调用，最终正常完成，同样定位到正确组件，也没有提出不存在的能力。会话 `session-c1a5225c-d42c-4a74-b004-2c9c173dc481`。
+- 结论边界：这是单模型、单任务、各一次采样。带 Skill 和不带 Skill 都没有要求新增不存在的能力，不能据此作统计性的因果判断；但本轮已消除上一轮提示词污染，可确认带 Skill 的自动触发、正确项目定位和范围克制。
+
+### 负向触发
+
+- 建立最小 Node.js CLI 仓库：只有 `package.json`、`README.md`、`src/cli.mjs`、`src/greeting.mjs`、`tests/greeting.test.mjs` 和现有 2 个单测，没有 UI 层。把候选安装到 `.dsh/skills` 后，FileSystemSkillProvider 在该仓库能发现 `ui-change-safety`。
+- 真实会话的任务是分析 `node src/cli.mjs greet` 缺少 `name` 时的崩溃，提示词没有提到 Skill 或 UI。模型完成分析：6 个工具调用、0 个 `skill` 调用，正确指出 `name.trim()` 在 `greet` 的默认参数生效前就崩溃，并列出最小修复和测试覆盖缺口。会话 `session-804c1d06-7612-4501-a620-2c57c1d3e5a1`。
+- 结论边界：这是单个无 UI 样本的负向触发证据，不是“所有后端或非 UI 任务都不会触发”的证明。
+
+### 真实项目实际实现
+
+- 在 safety_code 的临时 detached worktree（commit `01d813f`）安装候选，并在独立 worktree 中执行 `npm ci`（212 个包），没有复用原项目的 `node_modules`。
+- 选用项目自身可定位的共享组件问题：`safety-gui/frontend/src/components/ui/SystemCard.vue` 的 `.badge` 借用了 `--gap-tight` 和通用圆角，不符合 `safety-gui/docs/architecture/invariants.md` 第 29 条“标签的内边距与圆角使用 `--cmp-tag-*` 带 fallback，不得借用 `--gap-*`”。
+- 为让全新 worktree 的文档契约检查可运行，只在测试 worktree 中补了被忽略的生成路径占位：`safety-gui/frontend/dist`、`safety-gui/backend/data/gui.db`、`safety-gui/backend/data/jobs`、`safety-gui/backend/data/audit.log`。这些是空的测试占位，不是代码修改，也不代表真实运行数据。补完后、改动前的基线 `lint`、`lint:css`、`check:contract`（10 项）和 `build` 均通过。
+- 初次 `workspace-write` 实施会话成功修改了组件，但该会话的 Windows ACL 工作区授权失败，所有 shell 命令都无法启动（包括 `node --version`），因此不能作为“检查通过”的依据。随后把 worktree 还原到基线，并仅在临时 worktree 内以 `danger-full-access` 重跑完整流程；没有修改 DSH profile 或来源项目。
+- 完整会话（`session-002c0148-aba8-4275-8d8b-183cc1b7142c`）首个工具调用自动加载 `ui-change-safety`。模型读取 invariants、frontend、component-contract、ADR、Tag/SystemCard 和检查脚本后，只修改了 `SystemCard.vue` 一个文件：为 `.badge` 声明组件级 `--cmp-tag-radius` 与 `--cmp-tag-pad-x`，并在使用处以 fallback 形式引用。模板、props、颜色语义和其他组件均未改动。
+- 模型在会话中实际执行了 `npm run lint`、`npm run lint:css`、`npm run check:contract`（10 项 OK）、`npm run build`，工具结果均为 completed；还运行了现有的 `node scripts/check-rule-draft.mjs`（7/7）。会话在生成最终总结时遇到 `DeepSeek Messages transport failed`，没有模型结论文本；之后宿主在同一 worktree 重跑上述四个命令，退出码均为 0。该网络错误发生在动作完成后，不影响工具结果，但这次会话没有可引用的最终文字总结。
+- 已证明的是组件契约、静态检查、风格检查和构建通过；没有启动浏览器或桌面页面做截图对比，因此 badge 的实际渲染高度、对齐和窄宽度表现仍属于未验证的视觉部分。
+
+### 状态修正
+
+```text
+候选总体状态：PARTIAL（验证探针通过，尚未晋升或全局安装）
+无偏能力门槛：带 Skill 自动触发；同提示无 Skill 基线的 38 次调用中未加载 Skill，也未新增不存在的能力
+负向触发：候选可发现的纯 CLI 项目中，6 次调用未加载 Skill
+真实实现：SystemCard badge token 修复；lint、lint:css、check:contract、build 通过
+未验证：多模型/多轮采样、独立 Skills 仓库/分发、渲染视觉验证、更多真实项目
 ```
