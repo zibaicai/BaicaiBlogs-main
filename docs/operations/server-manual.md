@@ -818,6 +818,7 @@ systemctl daemon-reload
 systemctl enable --now nginx mysql baicai-backend baicai-public
 systemctl status baicai-backend
 systemctl status baicai-public
+# systemctl cat 可能打印 unit/drop-in 中的 Environment=，不要把原始输出贴到日志或聊天
 systemctl cat baicai-backend
 ```
 
@@ -846,6 +847,8 @@ systemctl cat baicai-backend
 ```
 
 仓库的 `deploy.mjs` 当前实现了后端上传 SHA-256 校验、属主/权限设置、备份和健康轮询，以及 web/admin 的原子切换与失败恢复。它采用服务器端构建 web/admin 的流程，不等同于下面的构建机发布路径；`admin` 的原子交换需要服务器 `python3` 和 `renameat2` 支持。
+
+如果 `systemctl restart` 提示 unit 文件在磁盘上已变化，systemd 仍在使用已加载的旧 unit；可在维护窗口执行 `systemctl daemon-reload`，不要把它误判为应用发布失败。敏感环境变量应保存在 `/etc/baicai/backend.env`，不要放到会被 `systemctl cat` 打印的 unit/drop-in 中。
 
 ### 11.2 C 端
 

@@ -124,7 +124,7 @@ function scp(localPath, remotePath) {
     return;
   }
   const args = [...CFG.server.sshOpts, localPath, `${CFG.server.user}@${CFG.server.host}:${remotePath}`];
-  const r = spawnSync("scp", args, { stdio: "inherit", shell: false });
+  const r = spawnSync("scp", args, { cwd: ROOT, stdio: "inherit", shell: false });
   if (r.status !== 0) die(`scp 上传失败：${localPath}`);
 }
 
@@ -435,7 +435,7 @@ function cmdBackend() {
   step("[上传] 后端 jar");
   say(`  ${C.d}${b.localJar} → ${CFG.server.host}:${b.remoteJar}${C.x}`);
   say(`  SHA-256: ${jarHash}`);
-  scp(b.localJar, `${b.remoteJar}.upload.tmp`);
+  scp(jarPath, `${b.remoteJar}.upload.tmp`);
 
   step("[发布] 后端服务");
   remote(`set -euo pipefail

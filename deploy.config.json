@@ -4,7 +4,7 @@
   "server": {
     "host": "8.153.164.215",
     "user": "root",
-    "sshOpts": ["-o", "BatchMode=yes", "-o", "ConnectTimeout=10"]
+    "sshOpts": ["-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=4"]
   },
 
   "repo": {

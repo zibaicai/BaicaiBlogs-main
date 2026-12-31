@@ -38,6 +38,11 @@ Limits and prerequisites:
 - Backend verifies the uploaded JAR checksum, not whether the local JAR was built from the latest commit. Build or verify freshness before running it.
 - External URL checks are advisory. Server-side health probes are the blocking gate.
 
+## Operational notes
+
+- If `systemctl restart` warns that the unit file changed on disk, systemd is using the previously loaded unit. Run `systemctl daemon-reload` in a maintenance window before relying on changed units or drop-ins; the service can still start and pass health checks.
+- If the local SSH/deploy client exits ambiguously or hangs after the remote side finishes, do not retry blindly. From a separate session verify the live JAR/release hash, service state, health endpoint, backup, and absence of temporary deployment processes/files. Retry or roll back only after that observation.
+
 ## Services and paths
 
 ```text
