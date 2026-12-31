@@ -41,6 +41,7 @@ If the user mentions only “文章模块 / 样式 / 布局” and does not say 
 - Glass effects must go through `GlassSurface`; pages must not maintain page-specific backdrop-filter selector lists.
 - `MomentCard` and `MomentOverlay` reuse the same resource composition. The overlay must use a Portal, preserve the original anchor, and keep the comments flat (no nested threads). Do not re-add nested replies or animation that moves the expanded resource away from its anchor.
 - Public API responses are `PUBLISHED + PUBLIC`. Private resources require server-side authorization.
+- Saving an article from the admin editor must preserve the user-selected visibility; never overwrite it with a hardcoded `PUBLIC` or `PRIVATE`.
 - 401 means unauthenticated/invalid token; 403 means authenticated but unauthorized. Do not clear login state on 403.
 - Secrets, tokens and AccessKeys never go into Git, chat, logs, or frontend code.
 
@@ -62,6 +63,7 @@ Run from the repository root after dependencies are installed:
 pnpm --dir apps/web check:card-contract
 pnpm --dir apps/web build
 pnpm --dir apps/admin build
+pnpm --dir apps/admin typecheck
 ```
 
 Conditional:
@@ -75,6 +77,7 @@ The commands are not interchangeable as evidence:
 
 - `check:card-contract` is a static regex/source check of the card CSS and TSX contract. It does not prove rendered line counts, geometry, or every card state.
 - builds check compilation and packaging, not runtime behavior, permissions, or live release health.
+- `apps/admin typecheck` runs TypeScript over the admin source and catches issues such as duplicate object keys and missing API response fields; it still does not exercise runtime permissions or browser behavior.
 - `test:visual` uses Playwright against a live site, desktop Chrome, at 1440x1000, and covers only the first `.archive-card--cover`. The public test still runs against the live site; the manage screenshot requires a valid `ADMIN_COOKIE` and is skipped when absent. It does not cover ordinary-user `BC_TOKEN`, mobile, full pages, or all cards. The default base URL is production unless `VISUAL_BASE_URL` is set. Never use an invalid cookie against production: 404/403 requests can trigger fail2ban scan rules. If the site or Cookie is unavailable, skip the suite and say so.
 - `deploy.mjs` uses `npm ci` with the committed `package-lock.json` files, while the commands above use pnpm. Use one toolchain consistently and report which one ran.
 - Maven and JDK are not always available. If Maven/JDK is missing, state that the backend tests were not run; never report them as passed.

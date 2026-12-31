@@ -153,7 +153,6 @@ export default function ArticleEditorPage() {
       tags: tags.split(/[,，]/).map((tag) => tag.trim()).filter(Boolean),
       status,
       visibility,
-      visibility: "PUBLIC",
     };
     try {
       const response = current

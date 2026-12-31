@@ -190,7 +190,7 @@ export const api = {
     }),
 
   verify2fa: (challengeToken: string, code: string) =>
-    request<{ token: string; username: string; role: string }>("/auth/2fa/verify", {
+    request<{ token: string; username: string; role: string; avatar?: string }>("/auth/2fa/verify", {
       method: "POST",
       credentials: "include",
       body: JSON.stringify({ challengeToken, code }),
