@@ -845,6 +845,8 @@ systemctl cat baicai-backend
 只 sleep 固定秒数而不检查健康状态
 ```
 
+仓库的 `deploy.mjs` 当前实现了后端上传 SHA-256 校验、属主/权限设置、备份和健康轮询，以及 web/admin 的原子切换与失败恢复。它采用服务器端构建 web/admin 的流程，不等同于下面的构建机发布路径；`admin` 的原子交换需要服务器 `python3` 和 `renameat2` 支持。
+
 ### 11.2 C 端
 
 构建：
@@ -870,7 +872,7 @@ node_modules（standalone 所需）
 1. 创建 /opt/baicai-public/releases/<ts>
 2. 解压完整产物
 3. chown -R baicaiweb:baicaiweb
-4. ln -sfn <new-release> /opt/baicai-public/current
+4. 创建临时 symlink，再用 mv -Tf 原子替换 current
 5. systemctl restart baicai-public
 6. 轮询健康检查
 ```
@@ -894,9 +896,11 @@ node_modules（standalone 所需）
 2. 备份 /var/www/admin
 3. 解压到 /var/www/admin.new
 4. chown www-data:www-data
-5. 原子 mv
+5. 用 renameat2(RENAME_EXCHANGE) 原子交换目录；不能用 rm -rf 当前目录代替
 6. nginx -t && systemctl reload nginx
 ```
+
+`deploy.mjs admin` 使用服务器 `python3` 调用 `renameat2` 完成交换，要求 `/var/www/admin` 是真实目录且文件系统支持原子交换。
 
 ### 11.4 后端
 

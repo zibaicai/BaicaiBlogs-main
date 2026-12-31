@@ -6,19 +6,37 @@ Authority: `docs/architecture/operations.md` and `docs/operations/server-manual.
 
 The docs use `pnpm --dir apps/web` / `pnpm --dir apps/admin`; `deploy.mjs` runs `npm ci` inside each app using the committed `package-lock.json` files. Both toolchains exist in this repository. Do not assume they produce the same installed tree; state which one was used.
 
-## deploy.mjs is not the production safety gate
+## Release gates in deploy.mjs
 
-Checked at commit `5b1770f` on 2026-12-31. The script is a convenience wrapper and currently does not meet all gates in `docs/operations/server-manual.md`:
+Current implementation:
 
 ```text
-backend release: no SHA-256 verification; fixed sleep 6 then one curl;
-                 no explicit chown/chmod step; no startup log check
-admin release:   rm -rf then mv (not atomic); no nginx -t / reload
-web release:     fixed sleep 3 then one local curl; no artifact checksum or log check
-rollbacks:       fixed restarts and single checks; admin/backend restore are not atomic
+web
+  git push/fetch + server npm ci/build
+  unique release directory
+  temp symlink + mv -Tf atomically swaps current
+  restart, poll local HTTP up to 60s
+  on failure switch back to previous release when one exists
+admin
+  server build into /var/www/admin.new
+  python3 + renameat2 exchange with /var/www/admin
+  nginx -t before build; reload after switch
+  poll admin origin through local --resolve up to 30s
+  on failure swap the old tree back; failed tree saved as *.failed.<ts>
+backend
+  local JAR SHA-256 checked remotely with sha256sum -c
+  chown root:baicai-backend and chmod 640 on staged tmp
+  backup old JAR, atomic mv, poll local API up to 60s
+  on failure restore the backup when one exists; first deploy has none
+  successful release prints recent journal error-level entries
 ```
 
-Do not treat a zero exit code as proof that these gates passed. For production, follow the manual workflow and `docs/operations/server-manual.md` until the script is hardened to the same standard.
+Limits and prerequisites:
+
+- `web` and `admin` build on the server. They have no uploaded-artifact SHA-256; the integrity boundary is the pushed Git branch, lockfile, and build result.
+- `admin` atomic exchange requires `/var/www/admin` to be a real directory, server `python3`, and Linux filesystem support for `renameat2`. If unavailable, the switch fails instead of falling back to `rm -rf`.
+- Backend verifies the uploaded JAR checksum, not whether the local JAR was built from the latest commit. Build or verify freshness before running it.
+- External URL checks are advisory. Server-side health probes are the blocking gate.
 
 ## Services and paths
 
@@ -44,14 +62,15 @@ MySQL: 127.0.0.1:3306
 
 ```text
 1. Check git status and current release
-2. Back up changed artifact (JAR / admin / nginx config)
-3. Back up DB before schema/data changes
-4. Build on the build machine
-5. Checksum the artifact
-6. Confirm rollback artifact exists
+2. web/admin: commit and push; deploy.mjs builds on the server and has no uploaded-artifact checksum
+3. backend: build the local JAR; deploy.mjs computes and verifies its SHA-256 after upload
+4. Back up changed artifact (JAR / admin / nginx config) when using the manual flow
+5. Back up DB before schema/data changes
+6. Confirm a rollback artifact exists
 ```
 
 Do not place passwords in shell history. Use a protected local option file or prompt.
+`deploy.mjs backend` verifies the uploaded JAR; it does not check that the local JAR was built from the latest backend commit.
 
 ## C-end release
 
@@ -60,7 +79,7 @@ Do not place passwords in shell history. Use a protected local option file or pr
 2. Create /opt/baicai-public/releases/<timestamp>
 3. Include server.js, package.json, node_modules, .next/static, public
 4. chown -R baicaiweb:baicaiweb
-5. ln -sfn <new-release> /opt/baicai-public/current
+5. create a temporary symlink and atomically switch /opt/baicai-public/current with mv -Tf
 6. systemctl restart baicai-public
 7. Poll local health checks and inspect logs
 ```
@@ -74,7 +93,7 @@ Missing `.next/static` produces missing CSS/JS. Missing `public` produces missin
 2. Back up /var/www/admin
 3. Extract into /var/www/admin.new
 4. chown www-data:www-data
-5. Atomically replace /var/www/admin
+5. Atomically replace /var/www/admin using renameat2 exchange
 6. nginx -t && systemctl reload nginx
 ```
 
@@ -110,9 +129,9 @@ node deploy.mjs status
 
 This reports the current release and service state, not artifact verification. `nginx -t`, `systemctl`, `curl`, and `ss` are server-side commands, not local unconditional checks.
 
-## Convenience commands (not the production gate)
+## Commands
 
-These commands exist in the repository script, but their current gaps are listed above:
+These commands use the gates and prerequisites listed above:
 
 ```bash
 node deploy.mjs setup
@@ -134,6 +153,8 @@ Admin: restore /var/www/admin.bak-<timestamp>
 Backend: restore matching JAR from /root/backup; restart
 DB: restore only with an explicit backup and verified data-loss decision
 ```
+
+`deploy.mjs rollback` and the automatic failure rollback use the same atomic switches and health polling. If the selected rollback target fails its health check, the script attempts to restore the version that was live immediately before the rollback.
 
 After rollback verify:
 

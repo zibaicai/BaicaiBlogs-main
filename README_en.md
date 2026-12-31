@@ -92,19 +92,22 @@ node deploy.mjs backend          # publish the backend jar
 node deploy.mjs all              # publish everything (web → admin → backend)
 node deploy.mjs rollback web     # roll the public site back (use --to to pick a release)
 node deploy.mjs rollback admin   # restore the latest admin backup
+node deploy.mjs rollback backend # restore the latest backend backup
 ```
 
 ### How releases work
 
-- **web / admin**: local push → server `git pull` → build on the server (`npm ci && npm run build`) → timestamped release + `current` symlink switch (web) or atomic static-dir replacement (admin) → service restart → health checks
-- **backend**: upload `my-blog-backend/target/*.jar` (package from IDEA if no local Maven) → old jar backed up to `/root/backup/` → service restart → API health check
+- **web / admin**: local push → server fetch and `npm ci && npm run build` → atomic web `current` symlink switch or atomic admin directory exchange via `renameat2` → service restart/reload and server-side health polling; failure attempts to restore the previous version
+- **admin prerequisite**: server `python3` and a filesystem that supports `renameat2` atomic exchange
+- **backend**: upload `my-blog-backend/target/*.jar` (package from IDEA if no local Maven) → remote SHA-256 verification → owner/mode update → old jar backed up to `/root/backup/` → atomic replacement and restart → API polling; failure restores the old JAR
+- **Health gate**: server-side probes decide success; external URL checks are advisory
 - Publishing is refused when local changes are uncommitted (use `--allow-dirty` to override)
 
 ### Rollback
 
-- The public site uses a **releases directory + `current` symlink**; all historical releases are kept and rollback is a symlink switch
-- The admin console is backed up to `/var/www/admin.bak.<timestamp>` before every publish
-- Backend jars are backed up under `/root/backup/` on the server
+- The public site uses a **releases directory + `current` symlink**; all historical releases are kept and rollback is a symlink switch with health polling
+- The admin console preserves the previous tree at `/var/www/admin.bak.<timestamp>` on each publish; rollback uses atomic directory exchange and a health check
+- Backend jars are backed up under `/root/backup/` on the server; rollback uses atomic replacement, restart, and health polling
 
 ## Production Configuration
 

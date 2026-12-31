@@ -89,19 +89,22 @@ node deploy.mjs backend          # 发布后端 jar
 node deploy.mjs all              # 全量发布（web → admin → backend）
 node deploy.mjs rollback web     # 回滚 C 端到上一个 release（--to 指定版本）
 node deploy.mjs rollback admin   # 回滚管理端到最近一次备份
+node deploy.mjs rollback backend # 回滚后端到最近一次备份
 ```
 
 ### 发布流程说明
 
-- **web / admin**：本地推送 → 服务器 `git pull` → 服务器上 `npm ci && npm run build` → 生成时间戳 release 并切换软链（web）或原子替换静态目录（admin）→ 重启服务 → 内外网探活
-- **backend**：上传 `my-blog-backend/target/*.jar`（没有 Maven 时先在 IDEA 打包）→ 旧 jar 备份到 `/root/backup/` → 重启服务 → API 探活
+- **web / admin**：本地推送 → 服务器同步代码并 `npm ci && npm run build` → web 用临时软链原子切换 release，admin 用 `renameat2` 原子交换目录 → 重启/重载服务并轮询本机健康检查；失败时尝试切回旧版本
+- **admin 前提**：服务器需要 `python3`，文件系统需支持 `renameat2` 原子交换
+- **backend**：上传本地 `my-blog-backend/target/*.jar`（没有 Maven 时先在 IDEA 打包）→ 远端校验 SHA-256 → 设置属主/权限 → 旧 jar 备份到 `/root/backup/` → 原子替换并重启 → 轮询 API；失败时恢复旧 JAR
+- **探活**：部署成功与否以服务器本机探活为门禁；外网 URL 检查是辅助提示
 - 本地有未提交改动时会拒绝发布（防止线上和仓库不一致），可用 `--allow-dirty` 强行跳过
 
 ### 回滚
 
-- C 端采用 **releases 目录 + `current` 软链**方案，历史版本全部保留，回滚只切软链、秒级生效
-- 管理端每次发布前自动备份到 `/var/www/admin.bak.<时间戳>`
-- 后端 jar 备份在服务器 `/root/backup/`
+- C 端采用 **releases 目录 + `current` 软链**方案，历史版本全部保留，回滚只切软链、秒级生效；回滚同样轮询探活
+- 管理端每次发布自动保留旧目录为 `/var/www/admin.bak.<时间戳>`，回滚使用原子目录交换并检查探活
+- 后端 jar 备份在服务器 `/root/backup/`；回滚会原子替换、重启并轮询健康检查
 
 ## 生产环境配置
 

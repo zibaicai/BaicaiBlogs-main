@@ -52,18 +52,32 @@ JAR: root:baicai-backend 640
 
 fail2ban 只能通过 Unix Socket agent 调用，不允许后端直接 sudo。
 
-## 便捷脚本
+## deploy.mjs 发布门禁
 
-`deploy.mjs` 是便捷发布封装，不是生产安全门禁。当前已知差距：
+`deploy.mjs` 当前实现的发布门禁：
 
 ```text
-后端：未校验 SHA-256；固定 sleep 后单次探活；未显式设置属主/权限；未检查启动日志
-管理端：rm -rf 后 mv，不是原子切换；未执行 nginx -t / reload
-C 端：固定 sleep 后单次本机探活；未校验产物或检查启动日志
-回滚：固定重启和单次探活；管理端/后端恢复不是原子切换
+web
+  服务器端 git 同步与 npm ci/build
+  独立 release 目录
+  临时 symlink + mv -Tf 原子切换 current
+  重启后轮询本机 HTTP；失败时切回上一 release
+admin
+  服务器端构建并暂存到 /var/www/admin.new
+  python3 + renameat2(RENAME_EXCHANGE) 原子交换 /var/www/admin
+  执行 nginx -t；切换后 reload 并轮询管理端本机解析地址
+  失败时换回旧目录
+backend
+  上传临时 JAR，校验 SHA-256
+  chown root:baicai-backend、chmod 640
+  备份旧 JAR，原子 mv，轮询健康检查
+  有旧备份时，失败后恢复并重新探活
+  成功后输出最近 journal 错误；首次发布失败没有旧 JAR 可回滚
 ```
 
-生产发布必须按本文档和 `docs/operations/server-manual.md` 的流程执行。使用脚本前必须先让脚本通过同等检查；`node deploy.mjs status` 是只读状态查询，但仍依赖 Node、SSH 配置和网络。
+`web` / `admin` 在服务器端构建，因此没有上传产物 SHA-256；完整性边界是 Git 分支、lockfile 和构建产物。`admin` 的原子交换需要服务器 `python3` 以及支持 `renameat2` 的 Linux 文件系统。`node deploy.mjs status` 只读，但仍依赖 Node、SSH 配置和网络。
+
+`docs/operations/server-manual.md` 的构建机发布流程仍是手动发布与应急路径；`deploy.mjs` 的服务器端构建型流程不要描述成与它逐步相同。
 
 ## C 端发布
 
@@ -72,7 +86,7 @@ C 端：固定 sleep 后单次本机探活；未校验产物或检查启动日�
 2. 生成独立 release 目录
 3. 放入 .next/server、.next/static、server.js、package.json
 4. chown -R baicaiweb:baicaiweb
-5. ln -sfn <new-release> /opt/baicai-public/current
+5. 用临时 symlink + mv -Tf 原子切换 /opt/baicai-public/current
 6. systemctl restart baicai-public
 7. curl http://127.0.0.1:3001/
 8. 检查关键页面和静态资源
@@ -81,7 +95,7 @@ C 端：固定 sleep 后单次本机探活；未校验产物或检查启动日�
 发布不得直接覆盖当前 release。失败时：
 
 ```text
-ln -sfn <previous-release> /opt/baicai-public/current
+用临时 symlink + mv -Tf 切回 <previous-release>
 systemctl restart baicai-public
 ```
 
@@ -108,7 +122,7 @@ systemctl restart baicai-public
 2. 备份 /var/www/admin
 3. 解压到 /var/www/admin.new
 4. chown -R www-data:www-data
-5. 原子切换目录
+5. 用 renameat2 原子交换目录
 6. systemctl reload nginx
 ```
 

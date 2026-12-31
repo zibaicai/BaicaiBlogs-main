@@ -26,7 +26,7 @@ If the user asks for a code change rather than an operational change, load `baic
 - Do not turn off 401/403 safeguards, password-login restrictions, or fail2ban to make a test pass.
 - Do not keep an old cloud key or `PowerUserAccess` enabled while waiting to decide. Disable first, investigate with ActionTrail, then delete.
 - Do not claim a check or audit ran unless you ran it and saw its result. A disabled key only prevents future calls; it does not prove earlier calls were harmless.
-- `deploy.mjs` is a convenience wrapper, not the production safety gate. Do not treat a successful run as proof of SHA-256 verification, health polling, atomic switching, or log inspection. Production release follows `docs/operations/server-manual.md`; see `references/deploy-and-rollback.md`.
+- `deploy.mjs` implements the release gates: backend upload SHA-256, owner/mode, backup, health polling and failure recovery; web/admin atomic switch and health polling. `admin` requires server `python3` and Linux `renameat2`; `web`/`admin` build on the server rather than from uploaded artifacts. See `references/deploy-and-rollback.md`.
 
 ## Workflow
 
@@ -114,7 +114,7 @@ Local read-only status, requiring Node, SSH configuration, and network access to
 node deploy.mjs status
 ```
 
-`status` only reports the visible release and service state; it does not prove the artifact passed the release gates. The script's mutating commands are listed only as convenience commands with known gaps in `references/deploy-and-rollback.md`; do not substitute them for the manual workflow.
+`status` only reports the visible release and service state; it does not prove the artifact passed the release gates. `deploy.mjs web|admin|backend` runs the health gates in `references/deploy-and-rollback.md`, fails the command on a gate failure, and attempts to restore the previous version when one exists. External URL verification is advisory; server-side health probes are the blocking gate.
 
 For visual tests, follow the `ADMIN_COOKIE`/live-site precondition in `baicai-blog-development` and its verification reference. Do not run unauthenticated or invalid-cookie manage-page tests against production.
 
@@ -123,6 +123,7 @@ For visual tests, follow the `ADMIN_COOKIE`/live-site precondition in `baicai-bl
 - Backend runs as `baicai-backend`, not root; JAR is owned root:baicai-backend, mode 640.
 - `backend.env` must be mode 600 and never committed or printed.
 - The C-end uses immutable releases under `/opt/baicai-public/releases` and switches `/opt/baicai-public/current`.
+- Release switching must stay atomic: web uses a temporary symlink plus `mv -Tf`; admin uses `renameat2` exchange via `python3`. Do not replace either with `rm -rf` plus `mv`.
 - Admin SPA is static `/var/www/admin`; Nginx needs `try_files $uri $uri/ /index.html`.
 - Database app account has only DML; production JPA uses `ddl-auto=validate`.
 - Public and private OSS buckets are separate; private bucket must not be public.

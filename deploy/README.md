@@ -1,6 +1,8 @@
 # 切换与回滚（C 端 / 管理端拆分）
 
-> 当前完整生产部署以仓库根目录 `部署手册.md` 为准；本文保留拆分切换与回滚细节。
+> 当前生产部署与安全门禁以 `docs/operations/server-manual.md`、`docs/architecture/operations.md` 和仓库根的 `deploy.mjs` 为准；本文保留拆分切换与回滚的细节。
+>
+> 下方用 `rm -rf /var/www/admin` 再 `mv` 的示例是旧方案，不应照做；当前发布使用 renameat2 原子交换和健康轮询。
 
 > 目标拓扑
 >
