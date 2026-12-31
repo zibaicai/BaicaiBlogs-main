@@ -42,6 +42,27 @@
 - 云服务器新建、部署、凭据、备份和事件响应：先读 `docs/operations/server-manual.md`
 - 不要只把设计留在对话、提交信息或代码注释里
 
+## 项目 Skills
+
+本项目 Skill 位于 `.dsh/skills/`：
+
+```text
+baicai-blog-development   前端/后端/内容模块/权限/共享视觉组件的变更流程
+baicai-cloud-operations   服务器、发布、回滚、凭据、备份、事件响应
+```
+
+进入对应任务时先加载 Skill，再读取 `SKILL.md` 指定的架构文档。Skill 是操作流程，不替代 `invariants.md`、`resources.md`、`roles.md` 或运维手册；如果冲突，以仓库文档和测试为准。
+
+Skill 的 references 中：
+
+```text
+VERIFIED    当前代码或复现确认
+PENDING     已讨论但未验证/未实施
+HYPOTHESIS  待验证解释
+```
+
+不要把 PENDING 或 HYPOTHESIS 当成既定规则。
+
 ## 技术栈
 
 - C 端：Next.js + React + Tailwind CSS
