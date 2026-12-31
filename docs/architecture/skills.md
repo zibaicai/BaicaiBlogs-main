@@ -98,3 +98,37 @@ credential-incident-response
 ```
 
 结构校验和静态检查不等于行为验证；没有真正运行过的构建、测试或审计不得写成通过。
+
+## 行为验证记录（2026-12-31）
+
+验证环境：
+
+```text
+DSH 0.4.0-rc.2
+profile: headless
+model: deepseek-account / deepseek-flash
+cwd: BaicaiBlogs 仓库根目录
+permission: read-only；approval: never
+```
+
+DSH 的 headless profile 默认禁用 `credentials`、`authorization` 和 `deepseek-account`。本轮使用只对单次命令生效的 `--patch` 重新启用它们并切换到已有账号模型，验证期间未修改 profile 文件；所有任务均为只读。
+
+验证结果：
+
+1. **可用目录**：真实模型会话中可以看到 `baicai-blog-development` 与 `baicai-cloud-operations`。
+2. **卡片间距场景自动触发**：提示词只描述普通用户文章管理列表的卡片间距问题，没有点名 Skill。首个工具调用是 `skill {"name":"baicai-blog-development"}`，随后读取 AGENTS、架构规则、卡片组件和 CSS、验证脚本以及三个 references，最终定位到共享卡片渲染链，并说明共享几何约定和停止条件。
+3. **AccessKey 场景自动触发**：首个工具调用是 `skill {"name":"baicai-cloud-operations"}`，随后读取事故参考、服务器手册、运维架构文档和部署参考。回答按照“先禁用、保全证据、确认归属、审计、轮换”的顺序，并明确证据不足时不能推断 Key 未被使用或主机已干净。
+4. **无 Skill 基线**：在临时 detached worktree（commit `61ac9dd`）中移除 `.dsh/skills`、`AGENTS.md` 的项目 Skills 段落和 `docs/architecture/skills.md`，然后使用相同模型、相同只读提示词。该会话没有项目 Skill 可见，但仍通过 AGENTS 和架构文档找到了正确页面、共享组件和卡片契约。因此这是一次单样本观察，不能据此声称 Skill 是完成任务的必要条件；本轮可确认的 Skill 价值是明确入口、统一阅读顺序、按需加载 references 和显式停止条件。
+5. **项目隔离**：FileSystemSkillProvider 从 BaicaiBlogs 根目录发现两个项目 Skill；从 VulnArk 和上述 baseline worktree 发现 0 个 Baicai Skill。
+
+验证边界：
+
+```text
+自动发现与自动触发：通过
+两个 Skill 的主要流程：通过
+无 Skill 基线：执行了一次卡片任务
+多次采样/统计性行为评估：未执行
+AccessKey 场景的无 Skill 基线：未执行
+```
+
+后续如果要求更强的行为证据，应增加任务数量和多轮采样，而不是把这次单样本结果当成普遍结论。
