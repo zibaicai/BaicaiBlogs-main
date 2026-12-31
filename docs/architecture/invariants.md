@@ -260,15 +260,18 @@ ADMIN / SUPER_ADMIN：额外管理全站文章
 
 ```text
 /api/me/articles
+C 端 /articles/manage
 控制台 /articles
 ```
 
-管理员全站目录走：
+同一 C 端 `/articles/manage` 按角色决定服务端数据范围：
 
 ```text
-/api/admin/articles
-/articles/manage
+USER：/api/me/articles（本人）
+ADMIN / SUPER_ADMIN：/api/admin/articles（全站）
 ```
+
+不能用管理员专用守卫阻止普通作者访问 `/articles/manage`。
 
 ## 20. 首屏必须先开屏后首页
 
@@ -364,7 +367,6 @@ tag / foot 位置
 ```
 
 public 与 manage 的视觉差异只能来自内容状态，不能来自布局。
-
 
 
 

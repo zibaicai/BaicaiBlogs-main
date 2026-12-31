@@ -218,6 +218,8 @@ public 与 manage 的卡片结构必须完全一致，只允许内容状态不�
 pnpm --dir apps/web check:card-contract
 ```
 
+该脚本只做 CSS/TSX 的静态结构检查，不验证真实浏览器的文本行数、几何尺寸或全部卡片状态。
+
 详见 [invariants.md](invariants.md) 第 23 条。
 
 ## 页面职责
@@ -230,15 +232,19 @@ pnpm --dir apps/web check:card-contract
 
 ### `/articles/manage`
 
-- 服务端校验管理员
-- 服务端加载全部文章
+- 服务端要求已登录；未登录返回 404
+- `USER`：通过 `/api/me/articles` 加载本人文章
+- `ADMIN` / `SUPER_ADMIN`：通过 `/api/admin/articles` 加载全站文章
 - 使用 `ArticleDirectory mode="manage"`
 - 不进入公开 sitemap
 - `noindex`
 
+该路由是作者与管理员共用的 C 端目录，不是管理员专用页。管理端 SPA 的 `/articles` 也允许所有已登录用户访问，并通过 `/api/me/articles` 由服务端按角色决定数据范围。
+
 ### `/articles/manage/[slug]`
 
-- 服务端鉴权
+- 服务端要求已登录
+- `USER` 加载自己的文章详情，`ADMIN` / `SUPER_ADMIN` 加载全站文章详情
 - 渲染私有/草稿文章
 - 不显示评论、点赞、分享等公开互动
 
@@ -375,4 +381,3 @@ components/ui/StickyBar
 5. 视觉裁切优先 overflow:clip 或 clip-path
 6. 固定吸底镜像继续使用 fixed，不强行改为 sticky
 ```
-

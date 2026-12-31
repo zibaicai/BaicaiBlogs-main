@@ -10,16 +10,32 @@ HYPOTHESIS proposed explanation, not proven
 
 Do not turn PENDING or HYPOTHESIS into a global rule. Reproduce first, then update this file with the source and a regression check.
 
+## Evidence baseline
+
+The code and contract rows below were last checked at commit `5b1770f` on 2026-12-31. Reproduce the references from that revision:
+
+```bash
+git rev-parse HEAD
+git show 5b1770f:apps/web/app/layout.tsx
+git show 5b1770f:apps/web/app/styles/01-foundation.css
+git show 5b1770f:apps/web/components/PageTransition.tsx
+git show 5b1770f:apps/web/components/ArchiveItemCard.tsx
+git show 5b1770f:docs/architecture/invariants.md
+git show 5b1770f:docs/architecture/frontend.md
+```
+
+Design-contract rows are checked against architecture documents at that revision, not independently reproduced in a browser.
+
 ## Verified code facts
 
 | Item | Evidence | Status |
 |---|---|---|
-| `body` currently uses `w-screen` | `apps/web/app/layout.tsx` body class | VERIFIED |
-| `html` currently has `overflow-x: clip` | `apps/web/app/styles/01-foundation.css` | VERIFIED |
-| `PageTransition` currently animates a `y` transform only | `apps/web/components/PageTransition.tsx` | VERIFIED on this revision |
-| `ArchiveItemCard` is the shared card renderer | `docs/architecture/invariants.md` + component | VERIFIED |
-| Article and note modules use independent page/reading layouts | `docs/architecture/frontend.md`, `docs/architecture/design-philosophy.md` | VERIFIED design contract |
-| `MomentCard`/`MomentOverlay` share a resource composition; comments are flat | `docs/architecture/frontend.md` | VERIFIED design contract |
+| `body` currently uses `w-screen` | `apps/web/app/layout.tsx` body class | VERIFIED @ 5b1770f |
+| `html` currently has `overflow-x: clip` | `apps/web/app/styles/01-foundation.css` | VERIFIED @ 5b1770f |
+| `PageTransition` currently animates a `y` transform only | `apps/web/components/PageTransition.tsx` | VERIFIED @ 5b1770f |
+| `ArchiveItemCard` is the shared card renderer | `docs/architecture/invariants.md` + component | VERIFIED @ 5b1770f |
+| Article and note modules use independent page/reading layouts | `docs/architecture/frontend.md`, `docs/architecture/design-philosophy.md` | VERIFIED contract @ 5b1770f |
+| `MomentCard`/`MomentOverlay` share a resource composition; comments are flat | `docs/architecture/frontend.md` | VERIFIED contract @ 5b1770f |
 
 ## Verified architecture contracts to check before styling
 

@@ -65,14 +65,15 @@ Article 的所有权优先于管理角色：
 
 ```text
 /api/me/articles
+C 端 /articles/manage
 控制台 /articles
 ```
 
-管理员全站目录使用：
+同一 C 端 `/articles/manage` 按角色决定数据范围：
 
 ```text
-/api/admin/articles
-/articles/manage
+USER：/api/me/articles（本人）
+ADMIN / SUPER_ADMIN：/api/admin/articles（全站）
 ```
 
 ### 来源字段

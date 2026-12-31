@@ -24,12 +24,14 @@ If this skill and the repository documents disagree, stop and resolve the confli
 | Request | Surface |
 |---|---|
 | Articles, notes, moments, comments, public UI | C-end `apps/web` |
-| Article author/admin directory and detail | C-end routes `/articles/manage` and `/articles/manage/[slug]` |
+| Article author/admin directory and detail | C-end `/articles/manage` and `/articles/manage/[slug]`; any logged-in author, not admin-only |
 | Console pages, settings, editor, operations | Admin SPA `apps/admin` |
 | API, persistence, authorization | `my-blog-backend` |
 | Server, credentials, deployment, incident | Load `baicai-cloud-operations` first |
 
 If the user mentions only “文章模块 / 样式 / 布局” and does not say admin / 管理端 / 后台, inspect the C-end route first. Do not silently redirect the task to the Admin SPA.
+
+`/articles/manage` requires login. `USER` loads own articles through `/api/me/articles`; `ADMIN` / `SUPER_ADMIN` loads the full site through `/api/admin/articles`. The Admin SPA `/articles` also serves all roles and calls `/api/me/articles`. Do not add an admin-only guard to the C-end manage route.
 
 ## Non-negotiable project rules
 
@@ -54,7 +56,7 @@ If the user mentions only “文章模块 / 样式 / 布局” and does not say 
 
 ## Validation
 
-Run from the repository root:
+Run from the repository root after dependencies are installed:
 
 ```bash
 pnpm --dir apps/web check:card-contract
@@ -66,17 +68,20 @@ Conditional:
 
 ```bash
 pnpm --dir apps/web test:visual
-```
-
-`test:visual` is a live-site Playwright check. It requires the configured site and a valid admin cookie/session. If those are unavailable, skip it and say so. Never use an invalid cookie against production: 404/403 requests can trigger the site's fail2ban scan rules.
-
-Backend, when Maven and JDK are available:
-
-```bash
 mvn -f my-blog-backend/pom.xml test
 ```
 
+The commands are not interchangeable as evidence:
+
+- `check:card-contract` is a static regex/source check of the card CSS and TSX contract. It does not prove rendered line counts, geometry, or every card state.
+- builds check compilation and packaging, not runtime behavior, permissions, or live release health.
+- `test:visual` uses Playwright against a live site, desktop Chrome, at 1440x1000, and covers only the first `.archive-card--cover`. The public test still runs against the live site; the manage screenshot requires a valid `ADMIN_COOKIE` and is skipped when absent. It does not cover ordinary-user `BC_TOKEN`, mobile, full pages, or all cards. The default base URL is production unless `VISUAL_BASE_URL` is set. Never use an invalid cookie against production: 404/403 requests can trigger fail2ban scan rules. If the site or Cookie is unavailable, skip the suite and say so.
+- `deploy.mjs` uses `npm ci` with the committed `package-lock.json` files, while the commands above use pnpm. Use one toolchain consistently and report which one ran.
+- Maven and JDK are not always available. If Maven/JDK is missing, state that the backend tests were not run; never report them as passed.
+
 For operational checks, load `baicai-cloud-operations`.
+
+See `references/verification.md` for file-level coverage and prerequisites.
 
 ## Stop conditions
 
@@ -92,5 +97,7 @@ Stop and ask/confirm when:
 
 - `references/rendering-quirks.md` — verified rendering facts and pending hypotheses.
 - `references/auth-and-roles.md` — compact auth/authorization map with source links.
+- `references/verification.md` — what each real command covers and does not cover.
 - `docs/architecture/design-philosophy.md` — design methodology.
 - `docs/architecture/invariants.md` — hard rules.
+- `docs/architecture/skills.md` — project/generic skill boundaries.

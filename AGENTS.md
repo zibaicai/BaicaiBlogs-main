@@ -53,6 +53,8 @@ baicai-cloud-operations   服务器、发布、回滚、凭据、备份、事件
 
 进入对应任务时先加载 Skill，再读取 `SKILL.md` 指定的架构文档。Skill 是操作流程，不替代 `invariants.md`、`resources.md`、`roles.md` 或运维手册；如果冲突，以仓库文档和测试为准。
 
+Skill 的使用边界、通用化条件和优先级见 [docs/architecture/skills.md](docs/architecture/skills.md)。当前两个项目 Skill 只在 BaicaiBlogs 仓库中使用，不要原样复制到其他项目。
+
 Skill 的 references 中：
 
 ```text

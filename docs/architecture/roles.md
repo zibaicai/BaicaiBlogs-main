@@ -53,6 +53,26 @@ DRAFT / PRIVATE / PUBLISHED 的所有权校验
 PUBLISHED + PUBLIC
 ```
 
+## C 端文章管理入口
+
+```text
+/articles/manage
+  未登录：404
+  USER：/api/me/articles → 本人文章
+  ADMIN / SUPER_ADMIN：/api/admin/articles → 全站文章
+
+/articles/manage/[slug]
+  未登录：404
+  USER：本人文章详情
+  ADMIN / SUPER_ADMIN：全站文章详情
+
+Admin SPA /articles
+  USER / ADMIN / SUPER_ADMIN 均可访问
+  请求 /api/me/articles，由服务端按角色决定返回范围
+```
+
+C 端 `/articles/manage` 不是管理员专用页。不能给它增加仅管理员可访问的前端或服务端守卫。
+
 
 ## API 命名空间目标
 
@@ -76,13 +96,22 @@ PUBLISHED + PUBLIC
 
 ## 当前迁移状态
 
-当前后端仍存在：
+截至 2026-12-31，后端仍存在：
 
 ```text
 /api/admin/** -> hasAnyRole(ADMIN, SUPER_ADMIN)
 ```
 
-这会导致普通用户登录控制台后请求自己的数据也被 403。
+`/api/me/**` 已用于普通登录用户的个人工作区，例如：
+
+```text
+/api/me
+/api/me/articles
+/api/me/comments
+/api/me/notifications
+```
+
+因此“普通用户请求自己的数据也会被 403”目前只适用于仍留在 `/api/admin/**` 下的旧个人接口，不再适用于已迁移的文章、评论、通知和个人资料接口。`/articles/manage` 已按角色选择 `/api/me/articles` 或 `/api/admin/articles`。
 
 后续需要：
 
@@ -96,6 +125,7 @@ PUBLISHED + PUBLIC
 | 路由 | 允许角色 |
 |---|---|
 | `/` 控制台首页 | USER / ADMIN / SUPER_ADMIN |
+| `/articles` | USER / ADMIN / SUPER_ADMIN，数据按角色和所有权过滤 |
 | `/posts` | 所有用户，数据按所有权过滤 |
 | `/moments` | 所有用户，数据按所有权过滤 |
 | `/projects` | 所有用户，数据按所有权过滤 |

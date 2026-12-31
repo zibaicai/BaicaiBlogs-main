@@ -17,6 +17,41 @@ SUPER_ADMIN  system-level configuration and sensitive operations
 
 The admin console is for every registered user. It is not an admin-only panel.
 
+## Article management routes
+
+C-end pages:
+
+```text
+/articles
+  public article list; ADMIN/SUPER_ADMIN redirect to /articles/manage
+  unless ?view=public is present
+
+/articles/manage
+  requires a logged-in user (otherwise 404)
+  USER                -> getMyArticles()   -> /api/me/articles
+  ADMIN / SUPER_ADMIN -> getAdminArticles() -> /api/admin/articles
+
+/articles/manage/[slug]
+  requires a logged-in user
+  USER                -> getMyArticleBySlug()  -> /api/me/articles
+  ADMIN / SUPER_ADMIN -> getAdminArticleBySlug() -> /api/admin/articles
+```
+
+Admin SPA:
+
+```text
+/articles is available to USER / ADMIN / SUPER_ADMIN.
+It calls /api/me/articles; the server returns the current user's articles,
+or all articles for ADMIN / SUPER_ADMIN.
+```
+
+Do not add an admin-only guard to the C-end `/articles/manage` route or hide it from ordinary authors. The C-end routes and Admin SPA use different server entry points, but the ownership rule is the same:
+
+```text
+USER                manages own articles
+ADMIN / SUPER_ADMIN also manage all articles
+```
+
 ## Status semantics
 
 ```text

@@ -52,6 +52,19 @@ JAR: root:baicai-backend 640
 
 fail2ban 只能通过 Unix Socket agent 调用，不允许后端直接 sudo。
 
+## 便捷脚本
+
+`deploy.mjs` 是便捷发布封装，不是生产安全门禁。当前已知差距：
+
+```text
+后端：未校验 SHA-256；固定 sleep 后单次探活；未显式设置属主/权限；未检查启动日志
+管理端：rm -rf 后 mv，不是原子切换；未执行 nginx -t / reload
+C 端：固定 sleep 后单次本机探活；未校验产物或检查启动日志
+回滚：固定重启和单次探活；管理端/后端恢复不是原子切换
+```
+
+生产发布必须按本文档和 `docs/operations/server-manual.md` 的流程执行。使用脚本前必须先让脚本通过同等检查；`node deploy.mjs status` 是只读状态查询，但仍依赖 Node、SSH 配置和网络。
+
 ## C 端发布
 
 ```text
@@ -163,7 +176,9 @@ Playwright / 截图测试不得在未认证状态下访问：
 规则：
 
 ```text
-manage 测试必须提供有效 ADMIN_COOKIE
+当前 test:visual 的 manage 截图必须提供有效 ADMIN_COOKIE；缺失时只跳过该用例
+公开用例仍会访问 VISUAL_BASE_URL，默认是线上站点
+普通用户 manage 验证必须使用有效的普通登录 Cookie（BC_TOKEN），不能用管理员 Cookie 代替
 没有有效 Cookie 时 skip，不得用无效 Cookie 硬跑
 优先对本地或预发布环境跑视觉测试
 ```

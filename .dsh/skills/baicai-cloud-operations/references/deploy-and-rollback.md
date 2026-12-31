@@ -2,6 +2,24 @@
 
 Authority: `docs/architecture/operations.md` and `docs/operations/server-manual.md`.
 
+## Build toolchain
+
+The docs use `pnpm --dir apps/web` / `pnpm --dir apps/admin`; `deploy.mjs` runs `npm ci` inside each app using the committed `package-lock.json` files. Both toolchains exist in this repository. Do not assume they produce the same installed tree; state which one was used.
+
+## deploy.mjs is not the production safety gate
+
+Checked at commit `5b1770f` on 2026-12-31. The script is a convenience wrapper and currently does not meet all gates in `docs/operations/server-manual.md`:
+
+```text
+backend release: no SHA-256 verification; fixed sleep 6 then one curl;
+                 no explicit chown/chmod step; no startup log check
+admin release:   rm -rf then mv (not atomic); no nginx -t / reload
+web release:     fixed sleep 3 then one local curl; no artifact checksum or log check
+rollbacks:       fixed restarts and single checks; admin/backend restore are not atomic
+```
+
+Do not treat a zero exit code as proof that these gates passed. For production, follow the manual workflow and `docs/operations/server-manual.md` until the script is hardened to the same standard.
+
 ## Services and paths
 
 ```text
@@ -73,17 +91,28 @@ Missing `.next/static` produces missing CSS/JS. Missing `public` produces missin
 
 The backend can take tens of seconds to start. Poll the health endpoint rather than using a single fixed `sleep`.
 
-## Real checks
+## Checks
+
+On the target server, with the privileges each tool needs:
 
 ```bash
-node deploy.mjs status
 systemctl is-active nginx mysql baicai-backend baicai-public
 curl -fsS http://127.0.0.1:8080/api/public/posts > /dev/null
 curl -fsS http://127.0.0.1:3001/ > /dev/null
 nginx -t
 ```
 
-Deploy commands documented by the repository:
+Local read-only status; requires Node, SSH configuration, and network access:
+
+```bash
+node deploy.mjs status
+```
+
+This reports the current release and service state, not artifact verification. `nginx -t`, `systemctl`, `curl`, and `ss` are server-side commands, not local unconditional checks.
+
+## Convenience commands (not the production gate)
+
+These commands exist in the repository script, but their current gaps are listed above:
 
 ```bash
 node deploy.mjs setup
@@ -94,6 +123,7 @@ node deploy.mjs backend
 node deploy.mjs all
 node deploy.mjs rollback web --to <release>
 node deploy.mjs rollback admin
+node deploy.mjs rollback backend
 ```
 
 ## Rollback
@@ -117,4 +147,4 @@ upload
 
 ## Test caution
 
-`pnpm --dir apps/web test:visual` targets a live site and requires a valid admin cookie/session. Do not use an invalid cookie against production; 404/403 traffic can trigger fail2ban scan rules. Prefer local/preview or skip with a stated reason.
+`pnpm --dir apps/web test:visual` defaults to a live production site. The public test runs against that site; the manage screenshot additionally requires a valid `ADMIN_COOKIE` and is skipped when absent. Do not use an invalid cookie against production; 404/403 traffic can trigger fail2ban scan rules. Prefer local/preview or skip with a stated reason. The test covers only the first card and has no ordinary-user `BC_TOKEN` coverage.

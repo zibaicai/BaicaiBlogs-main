@@ -19,6 +19,10 @@
  *   --yes             跳过所有确认提示
  *
  * 所有服务器/目录/服务名配置集中在 deploy.config.json，改环境只改配置。
+ *
+ * 注意：这是便捷发布脚本，不是生产发布安全门禁。当前后端发布缺少 SHA-256
+ * 校验和健康轮询，管理端切换不是原子切换，发布后也未检查启动日志。
+ * 生产发布请遵循 docs/operations/server-manual.md。
  */
 
 import { spawn, spawnSync } from "node:child_process";
@@ -341,6 +345,9 @@ async function cmdRollback(target) {
 async function main() {
   const cmd = process.argv[2];
   say(`${C.b}🥬 白菜博客部署工具${C.x}  ${C.d}→ ${CFG.server.host}${C.x}`);
+  if (["web", "admin", "backend", "all", "rollback"].includes(cmd)) {
+    warn("deploy.mjs 是便捷发布脚本，不满足 server-manual 的生产安全门禁（后端缺少 SHA-256 校验/健康轮询，管理端切换非原子）。生产发布请按手册执行。");
+  }
 
   switch (cmd) {
     case "setup":
