@@ -18,6 +18,33 @@ Do not turn PENDING or HYPOTHESIS into a global rule. Reproduce first, then upda
 | `html` currently has `overflow-x: clip` | `apps/web/app/styles/01-foundation.css` | VERIFIED |
 | `PageTransition` currently animates a `y` transform only | `apps/web/components/PageTransition.tsx` | VERIFIED on this revision |
 | `ArchiveItemCard` is the shared card renderer | `docs/architecture/invariants.md` + component | VERIFIED |
+| Article and note modules use independent page/reading layouts | `docs/architecture/frontend.md`, `docs/architecture/design-philosophy.md` | VERIFIED design contract |
+| `MomentCard`/`MomentOverlay` share a resource composition; comments are flat | `docs/architecture/frontend.md` | VERIFIED design contract |
+
+## Verified architecture contracts to check before styling
+
+```text
+Article directory:
+  /articles and /articles/manage share ArticleDirectory,
+  ArticleCard, DirectoryExplorer and the article directory shell.
+  mode may change data/filter/status, never card layout.
+
+Article reader:
+  ReadingSurface / ReadingProse;
+  /articles/[slug] and /articles/manage/[slug] share the reading structure.
+
+Notes:
+  /posts uses PostCard + DirectoryExplorer + article-reading-grid;
+  do not force article and note page skeletons to be identical.
+
+Moments:
+  MomentCard / MomentOverlay / MomentComments are separate;
+  comments are flat, max 10 shown, @mention does not create parentId.
+  Overlay is Portal-based, the original resource keeps its space, and the
+  expanded surface stays anchored to the original resource.
+```
+
+If a visual fix would change a shared contract, stop and read `invariants.md` first. Do not solve a single-page visual bug by overriding the shared renderer from page CSS.
 
 ## Known or suspected rendering issues
 

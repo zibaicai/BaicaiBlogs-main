@@ -36,6 +36,8 @@ If the user mentions only “文章模块 / 样式 / 布局” and does not say 
 - Article and note modules are independent in page layout and reading layout. They share `ArchiveItemCard` and other primitives, not whole page skeletons.
 - Do not make a mode/data/filter option change card geometry, text height, typography, meta, tag position, or reading grid.
 - Card geometry, title line-height, meta and foot positioning belong to the canonical renderer or shared token layer. Do not patch one page with a more specific CSS rule.
+- Glass effects must go through `GlassSurface`; pages must not maintain page-specific backdrop-filter selector lists.
+- `MomentCard` and `MomentOverlay` reuse the same resource composition. The overlay must use a Portal, preserve the original anchor, and keep the comments flat (no nested threads). Do not re-add nested replies or animation that moves the expanded resource away from its anchor.
 - Public API responses are `PUBLISHED + PUBLIC`. Private resources require server-side authorization.
 - 401 means unauthenticated/invalid token; 403 means authenticated but unauthorized. Do not clear login state on 403.
 - Secrets, tokens and AccessKeys never go into Git, chat, logs, or frontend code.

@@ -24,6 +24,8 @@ If the user asks for a code change rather than an operational change, load `baic
 - Do not copy secrets, binaries, or an entire disk image from a previously root-compromised server into a new server.
 - Do not restart SSH or network while it is the only access path. Confirm an out-of-band console first.
 - Do not turn off 401/403 safeguards, password-login restrictions, or fail2ban to make a test pass.
+- Do not keep an old cloud key or `PowerUserAccess` enabled while waiting to decide. Disable first, investigate with ActionTrail, then delete.
+- Do not claim a check or audit ran unless you ran it and saw its result. A disabled key only prevents future calls; it does not prove earlier calls were harmless.
 
 ## Workflow
 
@@ -121,5 +123,6 @@ For visual tests, follow the `ADMIN_COOKIE`/live-site precondition in `baicai-bl
 ## References
 
 - `references/deploy-and-rollback.md` — project-specific release paths and checks.
+- `references/incident-response.md` — credential, root-shell, SSH and fail2ban lessons.
 - `docs/operations/server-manual.md` — full server manual.
 - `docs/architecture/operations.md` — operational invariants.
