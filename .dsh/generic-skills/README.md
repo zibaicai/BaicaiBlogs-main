@@ -12,7 +12,9 @@ Status:
 
 ```text
 VERIFIED synthetic static UI project without backend/authentication/roles/routing/admin (2026-12-31)
-PENDING  use in 2–3 real non-Baibai projects
+VERIFIED ToolManager (Vue 3 + Tauri, no Vue Router), real read-only project validation (2026-12-31)
+VERIFIED safety_code safety-gui/frontend (Vue 3 + Element Plus, router/API present), real read-only project validation (2026-12-31)
+PENDING  independent repository and broader real-world usage
 ```
 
 Source:
@@ -23,3 +25,5 @@ with all project-specific names, paths, domains, roles, and commands removed.
 ```
 
 Keep this candidate free of project fingerprints. Project facts stay in the consuming project's instructions and documentation. Before promoting it, follow the extraction and validation rules in `docs/architecture/skills.md`.
+
+Both real-project validations used temporary worktrees and read-only sessions; no files were modified in the source projects.

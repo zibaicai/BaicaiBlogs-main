@@ -161,8 +161,27 @@ AccessKey 场景的无 Skill 基线：未执行
 
 ```text
 合成无能力项目验证：通过
-真实非 Baicai 项目使用：PENDING
+真实非 Baicai 项目使用：ToolManager、safety_code 两个项目通过
 独立 Skills 仓库/分发：尚未创建
 ```
 
-在真实非 Baicai 项目中完成 2–3 次使用验证前，不应把这个候选描述为“已验证的通用技能”或全局安装。
+候选已在两个真实非 Baicai 项目中完成只读验证。它仍留在暂存区，不全局安装；独立仓库和更长期的真实使用仍是后续事项。
+
+### 真实项目验证（2026-12-31）
+
+两次验证都通过临时 worktree 安装候选 Skill，未修改来源项目，模型只读执行。
+
+| 真实项目 | 特征 | 验证结果 |
+|---|---|---|
+| ToolManager（commit `db5558e`） | Vue 3 + Tauri，共享 `ToolCard.vue`，没有 Vue Router | 前两步是项目目录探索，第三步自动加载 `ui-change-safety`。定位到 `ToolCard.vue` 是卡片几何唯一所有者，区分了 `ToolGrid.vue` 的外部网格间距和 `SearchPalette.vue` 的独立列表；发现“描述为空时是否保留两行占位”与历史行为冲突并主动停在确认点；只列出真实存在的构建/Tauri/人工验证路径，未要求补建路由、鉴权或后台。 |
+| safety_code / `safety-gui/frontend`（commit `01d813f`） | Vue 3 + Element Plus，共享 `StatCard.vue` / `SystemCard.vue`，存在前端路由、后端 API、权限入口和写开关约束 | 首个工具调用自动加载 `ui-change-safety`。读取共享组件、token、AGENTS、前后端架构、组件契约和检查脚本后，定位到两个 primitive 的外内边距/标题行结构/纵向间距差异；要求先核对项目已有的 token 与组件契约，并指出静态检查不能证明视觉一致性。明确路由、API、权限/写开关均不受本次卡片几何修改影响，不应扩大范围；尚未实现的登录/角色能力在项目文档中属于计划目标，未被当成缺陷或要求补建。 |
+
+这两次真实项目验证覆盖了：
+
+```text
+没有路由的桌面前端
+有路由、API、权限入口的前端
+共享组件与项目自有设计 token/契约并存
+能力存在但与本任务无关时保持范围不扩张
+能力尚未实现时视为项目事实，而不是要求补建
+```
